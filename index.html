@@ -706,6 +706,10 @@
             background: #0051d5;
         }
 
+        .download-btn.installed {
+            background: #34c759;
+        }
+
         /* 遮罩层 */
         .overlay {
             position: fixed;
@@ -757,7 +761,82 @@
             opacity: 0.9;
             text-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
+
+        /* 人生重开模拟器窗口 */
+        .life-game-window {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            width: 90vw;
+            height: 85vh;
+            max-width: 1200px;
+            background: rgba(30, 30, 30, 0.98);
+            backdrop-filter: blur(60px) saturate(200%);
+            -webkit-backdrop-filter: blur(60px) saturate(200%);
+            border-radius: 20px;
+            box-shadow: 
+                0 25px 80px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.1);
+            transform: translateX(-50%) scale(0.9);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .life-game-window.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .life-game-header {
+            height: 44px;
+            background: rgba(50, 50, 50, 0.9);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+        }
+
+        .life-game-title {
+            flex: 1;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .life-game-close {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5f57;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .life-game-close:hover {
+            transform: scale(1.2);
+        }
+
+        .life-game-content {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .life-game-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
     </style>
+<base target="_blank">
 </head>
 <body>
     <!-- 启动加载界面 -->
@@ -788,18 +867,19 @@
         </div>
 
         <!-- Dock栏 -->
-        <div class="dock">
-            <div class="dock-item" onclick="openAppStore()" title="应用商城">
+        <div class="dock" id="dock">
+            <div class="dock-item" onclick="openAppStore()" title="应用商城" data-app="appstore">
                 <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                 </svg>
             </div>
-            <div class="dock-item" onclick="openBrowser()" title="Edge 浏览器">
+            <div class="dock-item" onclick="openBrowser()" title="Edge 浏览器" data-app="browser">
                 <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10"/>
                     <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
                 </svg>
             </div>
+            <!-- 动态添加的应用将插入到这里 -->
         </div>
     </div>
 
@@ -896,15 +976,35 @@
         </div>
         <div class="appstore-content">
             <div class="apps-grid">
-                <div class="app-card" onclick="installApp('mobilegames')">
-                    <div class="app-icon">🎮</div>
+                <div class="app-card" data-app-id="mobilegames">
+                    <div class="app-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">🎮</div>
                     <div class="app-info">
                         <div class="app-name">Mobile Games</div>
                         <div class="app-category">游戏合集 • 网页版</div>
-                        <button class="download-btn" id="btn-mobilegames">获取</button>
+                        <button class="download-btn" id="btn-mobilegames" onclick="installApp('mobilegames')">获取</button>
+                    </div>
+                </div>
+                <div class="app-card" data-app-id="lifereset">
+                    <div class="app-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🔄</div>
+                    <div class="app-info">
+                        <div class="app-name">人生重开模拟器</div>
+                        <div class="app-category">模拟 • 文字游戏</div>
+                        <button class="download-btn" id="btn-lifereset" onclick="installApp('lifereset')">获取</button>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 人生重开模拟器窗口 -->
+    <div class="life-game-window" id="lifeGameWindow">
+        <div class="life-game-header">
+            <div class="life-game-close" onclick="closeLifeGame()"></div>
+            <div class="life-game-title">人生重开模拟器</div>
+            <div style="width: 12px;"></div>
+        </div>
+        <div class="life-game-content">
+            <iframe id="lifeGameFrame" src=""></iframe>
         </div>
     </div>
 
@@ -916,10 +1016,29 @@
 
     <script>
         // 全局变量
-        var installedApps = [];
+        var installedApps = JSON.parse(localStorage.getItem('pipidw_installed_apps') || '[]');
+        var appConfigs = {
+            'mobilegames': {
+                name: 'Mobile Games',
+                url: 'https://pipidw.github.io/MobileGames/',
+                icon: '🎮',
+                color: 'linear-gradient(135deg, #667eea, #764ba2)',
+                type: 'browser'
+            },
+            'lifereset': {
+                name: '人生重开模拟器',
+                url: 'https://pipidw.github.io/ren/',
+                icon: '🔄',
+                color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                type: 'iframe'
+            }
+        };
 
         // 启动动画
         window.onload = function() {
+            // 恢复已安装的应用到Dock
+            restoreInstalledApps();
+
             setTimeout(function() {
                 var progress = 0;
                 var interval = setInterval(function() {
@@ -945,6 +1064,62 @@
                 }, 40);
             }, 800);
         };
+
+        // 恢复已安装的应用
+        function restoreInstalledApps() {
+            installedApps.forEach(function(appId) {
+                if (appConfigs[appId]) {
+                    addAppToDock(appId);
+                    updateAppButton(appId);
+                }
+            });
+        }
+
+        // 添加应用到Dock
+        function addAppToDock(appId) {
+            var dock = document.getElementById('dock');
+            var config = appConfigs[appId];
+
+            // 检查是否已存在
+            if (dock.querySelector('[data-app="' + appId + '"]')) {
+                return;
+            }
+
+            var dockItem = document.createElement('div');
+            dockItem.className = 'dock-item';
+            dockItem.setAttribute('data-app', appId);
+            dockItem.setAttribute('title', config.name);
+            dockItem.onclick = function() { openApp(appId); };
+
+            dockItem.innerHTML = '<div style="width: 28px; height: 28px; font-size: 22px; display: flex; align-items: center; justify-content: center;">' + config.icon + '</div>';
+
+            dock.appendChild(dockItem);
+        }
+
+        // 打开应用
+        function openApp(appId) {
+            var config = appConfigs[appId];
+            if (config.type === 'browser') {
+                openUrl(config.url);
+                openBrowser();
+            } else if (config.type === 'iframe') {
+                openLifeGame();
+            }
+        }
+
+        // 更新应用按钮状态
+        function updateAppButton(appId) {
+            var btn = document.getElementById('btn-' + appId);
+            if (btn) {
+                if (installedApps.includes(appId)) {
+                    btn.textContent = '打开';
+                    btn.classList.add('installed');
+                } else {
+                    btn.textContent = '获取';
+                    btn.classList.remove('installed');
+                }
+            }
+        }
 
         // 灵动岛时间
         function updateIslandClock() {
@@ -1063,6 +1238,11 @@
             document.getElementById('appstoreWindow').classList.add('show');
             document.querySelector('.overlay').classList.add('show');
             document.querySelectorAll('.dock-item')[0].classList.add('active');
+
+            // 更新按钮状态
+            installedApps.forEach(function(appId) {
+                updateAppButton(appId);
+            });
         }
 
         function closeAppStore() {
@@ -1073,19 +1253,71 @@
 
         function installApp(appId) {
             if (!installedApps.includes(appId)) {
+                // 安装应用
                 installedApps.push(appId);
-                document.getElementById('btn-' + appId).textContent = '打开';
-                alert('应用已安装！');
+                localStorage.setItem('pipidw_installed_apps', JSON.stringify(installedApps));
+
+                // 添加到Dock
+                addAppToDock(appId);
+
+                // 更新按钮
+                updateAppButton(appId);
+
+                // 显示提示
+                showNotification(appConfigs[appId].name + ' 已安装到Dock');
             } else {
-                openUrl('https://pipidw.github.io/MobileGames/');
+                // 已安装，直接打开
+                openApp(appId);
                 closeAppStore();
-                openBrowser();
             }
+        }
+
+        // 人生重开模拟器
+        function openLifeGame() {
+            document.getElementById('lifeGameWindow').classList.add('show');
+            document.querySelector('.overlay').classList.add('show');
+            document.getElementById('lifeGameFrame').src = 'https://pipidw.github.io/ren/';
+
+            // 标记活跃状态
+            var dockItem = document.querySelector('[data-app="lifereset"]');
+            if (dockItem) dockItem.classList.add('active');
+        }
+
+        function closeLifeGame() {
+            document.getElementById('lifeGameWindow').classList.remove('show');
+            document.querySelector('.overlay').classList.remove('show');
+            document.getElementById('lifeGameFrame').src = '';
+
+            // 移除活跃状态
+            var dockItem = document.querySelector('[data-app="lifereset"]');
+            if (dockItem) dockItem.classList.remove('active');
+        }
+
+        // 通知提示
+        function showNotification(message) {
+            var notif = document.createElement('div');
+            notif.style.cssText = 'position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px; border-radius: 20px; font-size: 14px; z-index: 10001; opacity: 0; transition: all 0.3s;';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+
+            setTimeout(function() {
+                notif.style.opacity = '1';
+                notif.style.transform = 'translateX(-50%) translateY(0)';
+            }, 10);
+
+            setTimeout(function() {
+                notif.style.opacity = '0';
+                notif.style.transform = 'translateX(-50%) translateY(-20px)';
+                setTimeout(function() {
+                    document.body.removeChild(notif);
+                }, 300);
+            }, 2000);
         }
 
         function closeAllWindows() {
             closeBrowser();
             closeAppStore();
+            closeLifeGame();
         }
     </script>
 </body>
