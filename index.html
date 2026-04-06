@@ -1144,6 +1144,28 @@
                         </div>
                     </div>
                 </div>
+                <div class="app-card" data-app-id="jump">
+                    <div class="app-icon" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">🦘</div>
+                    <div class="app-info">
+                        <div class="app-name">跳一跳 3D</div>
+                        <div class="app-category">休闲 • 跳跃游戏</div>
+                        <div class="app-actions">
+                            <button class="download-btn" id="btn-jump" onclick="installApp('jump')">获取</button>
+                            <button class="split-btn" id="split-jump" onclick="openSplitView('jump')">分身</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="app-card" data-app-id="ren2">
+                    <div class="app-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">✨</div>
+                    <div class="app-info">
+                        <div class="app-name">人生重开模拟器 Pro</div>
+                        <div class="app-category">模拟 • 无限可能版</div>
+                        <div class="app-actions">
+                            <button class="download-btn" id="btn-ren2" onclick="installApp('ren2')">获取</button>
+                            <button class="split-btn" id="split-ren2" onclick="openSplitView('ren2')">分身</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -1193,6 +1215,30 @@
         </div>
         <div class="app-window-content">
             <iframe id="appFrame-lifereset" src=""></iframe>
+        </div>
+    </div>
+
+    <!-- 应用窗口 - 跳一跳 3D -->
+    <div class="app-window" id="appWindow-jump">
+        <div class="app-window-header">
+            <div class="app-window-close" onclick="closeAppWindow('jump')"></div>
+            <div class="app-window-title">跳一跳 3D</div>
+            <div style="width: 12px;"></div>
+        </div>
+        <div class="app-window-content">
+            <iframe id="appFrame-jump" src=""></iframe>
+        </div>
+    </div>
+
+    <!-- 应用窗口 - 人生重开模拟器 Pro -->
+    <div class="app-window" id="appWindow-ren2">
+        <div class="app-window-header">
+            <div class="app-window-close" onclick="closeAppWindow('ren2')"></div>
+            <div class="app-window-title">人生重开模拟器 Pro</div>
+            <div style="width: 12px;"></div>
+        </div>
+        <div class="app-window-content">
+            <iframe id="appFrame-ren2" src=""></iframe>
         </div>
     </div>
 
@@ -1260,6 +1306,20 @@
                 url: 'https://pipidw.github.io/ren/',
                 icon: '🔄',
                 color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                type: 'window'
+            },
+            'jump': {
+                name: '跳一跳 3D',
+                url: 'https://pipidw.github.io/jump/',
+                icon: '🦘',
+                color: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)',
+                type: 'window'
+            },
+            'ren2': {
+                name: '人生重开模拟器 Pro',
+                url: 'https://pipidw.github.io/ren2/',
+                icon: '✨',
+                color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
                 type: 'window'
             }
         };
