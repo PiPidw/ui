@@ -690,6 +690,11 @@
             margin-bottom: 8px;
         }
 
+        .app-actions {
+            display: flex;
+            gap: 8px;
+        }
+
         .download-btn {
             padding: 6px 16px;
             background: #007aff;
@@ -708,6 +713,28 @@
 
         .download-btn.installed {
             background: #34c759;
+        }
+
+        .split-btn {
+            padding: 6px 12px;
+            background: rgba(0,0,0,0.05);
+            color: #007aff;
+            border: 1px solid #007aff;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: none;
+        }
+
+        .split-btn:hover {
+            background: #007aff;
+            color: #fff;
+        }
+
+        .split-btn.show {
+            display: block;
         }
 
         /* 遮罩层 */
@@ -762,21 +789,21 @@
             text-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
 
-        /* 人生重开模拟器窗口 */
-        .life-game-window {
+        /* 应用窗口 - 通用样式 */
+        .app-window {
             position: fixed;
             top: 70px;
             left: 50%;
             width: 90vw;
             height: 85vh;
             max-width: 1200px;
-            background: rgba(30, 30, 30, 0.98);
+            background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(60px) saturate(200%);
             -webkit-backdrop-filter: blur(60px) saturate(200%);
             border-radius: 20px;
             box-shadow: 
-                0 25px 80px rgba(0,0,0,0.4),
-                inset 0 1px 0 rgba(255,255,255,0.1);
+                0 25px 80px rgba(0,0,0,0.35),
+                inset 0 1px 0 rgba(255,255,255,0.8);
             transform: translateX(-50%) scale(0.9);
             opacity: 0;
             visibility: hidden;
@@ -785,34 +812,34 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.4);
         }
 
-        .life-game-window.show {
+        .app-window.show {
             opacity: 1;
             visibility: visible;
             transform: translateX(-50%) scale(1);
         }
 
-        .life-game-header {
+        .app-window-header {
             height: 44px;
-            background: rgba(50, 50, 50, 0.9);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(243, 243, 243, 0.98);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
             display: flex;
             align-items: center;
             padding: 0 16px;
             gap: 12px;
         }
 
-        .life-game-title {
+        .app-window-title {
             flex: 1;
-            color: #fff;
             font-size: 14px;
             font-weight: 500;
+            color: #1d1d1f;
             text-align: center;
         }
 
-        .life-game-close {
+        .app-window-close {
             width: 12px;
             height: 12px;
             border-radius: 50%;
@@ -821,21 +848,118 @@
             transition: all 0.2s;
         }
 
-        .life-game-close:hover {
+        .app-window-close:hover {
             transform: scale(1.2);
         }
 
-        .life-game-content {
+        .app-window-content {
             flex: 1;
             overflow: hidden;
         }
 
-        .life-game-content iframe {
+        .app-window-content iframe {
             width: 100%;
             height: 100%;
             border: none;
         }
+
+        /* 应用分身窗口 */
+        .split-view-container {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            width: 95vw;
+            height: 85vh;
+            max-width: 1600px;
+            transform: translateX(-50%) scale(0.9);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2000;
+            display: flex;
+            gap: 10px;
+            padding: 0 10px;
+        }
+
+        .split-view-container.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .split-window {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(60px) saturate(200%);
+            -webkit-backdrop-filter: blur(60px) saturate(200%);
+            border-radius: 20px;
+            box-shadow: 
+                0 25px 80px rgba(0,0,0,0.35),
+                inset 0 1px 0 rgba(255,255,255,0.8);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .split-window-header {
+            height: 44px;
+            background: rgba(243, 243, 243, 0.98);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+        }
+
+        .split-window-title {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1d1d1f;
+            text-align: center;
+        }
+
+        .split-window-close {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5f57;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .split-window-close:hover {
+            transform: scale(1.2);
+        }
+
+        .split-window-content {
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .split-window-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .split-divider {
+            width: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .split-divider-line {
+            width: 4px;
+            height: 60px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 2px;
+        }
     </style>
+<base target="_blank">
 <base target="_blank">
 </head>
 <body>
@@ -981,7 +1105,32 @@
                     <div class="app-info">
                         <div class="app-name">Mobile Games</div>
                         <div class="app-category">游戏合集 • 网页版</div>
-                        <button class="download-btn" id="btn-mobilegames" onclick="installApp('mobilegames')">获取</button>
+                        <div class="app-actions">
+                            <button class="download-btn" id="btn-mobilegames" onclick="installApp('mobilegames')">获取</button>
+                            <button class="split-btn" id="split-mobilegames" onclick="openSplitView('mobilegames')">分身</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="app-card" data-app-id="ganne2">
+                    <div class="app-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);">🎯</div>
+                    <div class="app-info">
+                        <div class="app-name">Ganne 2</div>
+                        <div class="app-category">游戏 • 网页版</div>
+                        <div class="app-actions">
+                            <button class="download-btn" id="btn-ganne2" onclick="installApp('ganne2')">获取</button>
+                            <button class="split-btn" id="split-ganne2" onclick="openSplitView('ganne2')">分身</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="app-card" data-app-id="cloudspace">
+                    <div class="app-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">☁️</div>
+                    <div class="app-info">
+                        <div class="app-name">云空间</div>
+                        <div class="app-category">工具 • 云存储</div>
+                        <div class="app-actions">
+                            <button class="download-btn" id="btn-cloudspace" onclick="installApp('cloudspace')">获取</button>
+                            <button class="split-btn" id="split-cloudspace" onclick="openSplitView('cloudspace')">分身</button>
+                        </div>
                     </div>
                 </div>
                 <div class="app-card" data-app-id="lifereset">
@@ -989,22 +1138,88 @@
                     <div class="app-info">
                         <div class="app-name">人生重开模拟器</div>
                         <div class="app-category">模拟 • 文字游戏</div>
-                        <button class="download-btn" id="btn-lifereset" onclick="installApp('lifereset')">获取</button>
+                        <div class="app-actions">
+                            <button class="download-btn" id="btn-lifereset" onclick="installApp('lifereset')">获取</button>
+                            <button class="split-btn" id="split-lifereset" onclick="openSplitView('lifereset')">分身</button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 人生重开模拟器窗口 -->
-    <div class="life-game-window" id="lifeGameWindow">
-        <div class="life-game-header">
-            <div class="life-game-close" onclick="closeLifeGame()"></div>
-            <div class="life-game-title">人生重开模拟器</div>
+    <!-- 应用窗口 - Mobile Games -->
+    <div class="app-window" id="appWindow-mobilegames">
+        <div class="app-window-header">
+            <div class="app-window-close" onclick="closeAppWindow('mobilegames')"></div>
+            <div class="app-window-title">Mobile Games</div>
             <div style="width: 12px;"></div>
         </div>
-        <div class="life-game-content">
-            <iframe id="lifeGameFrame" src=""></iframe>
+        <div class="app-window-content">
+            <iframe id="appFrame-mobilegames" src=""></iframe>
+        </div>
+    </div>
+
+    <!-- 应用窗口 - Ganne 2 -->
+    <div class="app-window" id="appWindow-ganne2">
+        <div class="app-window-header">
+            <div class="app-window-close" onclick="closeAppWindow('ganne2')"></div>
+            <div class="app-window-title">Ganne 2</div>
+            <div style="width: 12px;"></div>
+        </div>
+        <div class="app-window-content">
+            <iframe id="appFrame-ganne2" src=""></iframe>
+        </div>
+    </div>
+
+    <!-- 应用窗口 - 云空间 -->
+    <div class="app-window" id="appWindow-cloudspace">
+        <div class="app-window-header">
+            <div class="app-window-close" onclick="closeAppWindow('cloudspace')"></div>
+            <div class="app-window-title">云空间</div>
+            <div style="width: 12px;"></div>
+        </div>
+        <div class="app-window-content">
+            <iframe id="appFrame-cloudspace" src=""></iframe>
+        </div>
+    </div>
+
+    <!-- 应用窗口 - 人生重开模拟器 -->
+    <div class="app-window" id="appWindow-lifereset">
+        <div class="app-window-header">
+            <div class="app-window-close" onclick="closeAppWindow('lifereset')"></div>
+            <div class="app-window-title">人生重开模拟器</div>
+            <div style="width: 12px;"></div>
+        </div>
+        <div class="app-window-content">
+            <iframe id="appFrame-lifereset" src=""></iframe>
+        </div>
+    </div>
+
+    <!-- 应用分身窗口 -->
+    <div class="split-view-container" id="splitViewContainer">
+        <div class="split-window" id="splitWindow1">
+            <div class="split-window-header">
+                <div class="split-window-close" onclick="closeSplitView()"></div>
+                <div class="split-window-title" id="splitTitle1">窗口 1</div>
+                <div style="width: 12px;"></div>
+            </div>
+            <div class="split-window-content">
+                <iframe id="splitFrame1" src=""></iframe>
+            </div>
+        </div>
+        <div class="split-divider">
+            <div class="split-divider-line"></div>
+        </div>
+        <div class="split-window" id="splitWindow2">
+            <div class="split-window-header">
+                <div class="split-window-close" onclick="closeSplitView()"></div>
+                <div class="split-window-title" id="splitTitle2">窗口 2</div>
+                <div style="width: 12px;"></div>
+            </div>
+            <div class="split-window-content">
+                <iframe id="splitFrame2" src=""></iframe>
+            </div>
         </div>
     </div>
 
@@ -1017,20 +1232,35 @@
     <script>
         // 全局变量
         var installedApps = JSON.parse(localStorage.getItem('pipidw_installed_apps') || '[]');
+        var currentOpenApp = null; // 当前打开的应用ID
         var appConfigs = {
             'mobilegames': {
                 name: 'Mobile Games',
                 url: 'https://pipidw.github.io/MobileGames/',
                 icon: '🎮',
                 color: 'linear-gradient(135deg, #667eea, #764ba2)',
-                type: 'browser'
+                type: 'window'
+            },
+            'ganne2': {
+                name: 'Ganne 2',
+                url: 'https://pipidw.github.io/Ganne2/',
+                icon: '🎯',
+                color: 'linear-gradient(135deg, #11998e, #38ef7d)',
+                type: 'window'
+            },
+            'cloudspace': {
+                name: '云空间',
+                url: 'https://pipidw.github.io/shy/',
+                icon: '☁️',
+                color: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+                type: 'window'
             },
             'lifereset': {
                 name: '人生重开模拟器',
                 url: 'https://pipidw.github.io/ren/',
                 icon: '🔄',
                 color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-                type: 'iframe'
+                type: 'window'
             }
         };
 
@@ -1096,27 +1326,81 @@
             dock.appendChild(dockItem);
         }
 
-        // 打开应用
+        // 打开应用 - 使用独立窗口
         function openApp(appId) {
             var config = appConfigs[appId];
-            if (config.type === 'browser') {
-                openUrl(config.url);
-                openBrowser();
-            } else if (config.type === 'iframe') {
-                openLifeGame();
+            if (!config) return;
+
+            // 关闭其他窗口
+            closeBrowser();
+            closeAppStore();
+            closeAllAppWindows();
+            closeSplitView();
+
+            // 记录当前打开的应用
+            currentOpenApp = appId;
+
+            // 显示应用窗口
+            var appWindow = document.getElementById('appWindow-' + appId);
+            var appFrame = document.getElementById('appFrame-' + appId);
+
+            if (appWindow && appFrame) {
+                appFrame.src = config.url;
+                appWindow.classList.add('show');
+                document.querySelector('.overlay').classList.add('show');
+
+                // 标记Dock活跃状态
+                var dockItem = document.querySelector('[data-app="' + appId + '"]');
+                if (dockItem) dockItem.classList.add('active');
             }
+        }
+
+        // 关闭应用窗口
+        function closeAppWindow(appId) {
+            var appWindow = document.getElementById('appWindow-' + appId);
+            var appFrame = document.getElementById('appFrame-' + appId);
+
+            if (appWindow) {
+                appWindow.classList.remove('show');
+                appFrame.src = '';
+            }
+
+            // 如果不是关闭分身窗口，则关闭遮罩
+            if (!document.getElementById('splitViewContainer').classList.contains('show')) {
+                document.querySelector('.overlay').classList.remove('show');
+            }
+
+            // 移除Dock活跃状态
+            var dockItem = document.querySelector('[data-app="' + appId + '"]');
+            if (dockItem) dockItem.classList.remove('active');
+
+            if (currentOpenApp === appId) {
+                currentOpenApp = null;
+            }
+        }
+
+        // 关闭所有应用窗口
+        function closeAllAppWindows() {
+            Object.keys(appConfigs).forEach(function(appId) {
+                closeAppWindow(appId);
+            });
         }
 
         // 更新应用按钮状态
         function updateAppButton(appId) {
             var btn = document.getElementById('btn-' + appId);
+            var splitBtn = document.getElementById('split-' + appId);
             if (btn) {
                 if (installedApps.includes(appId)) {
                     btn.textContent = '打开';
                     btn.classList.add('installed');
+                    // 显示分身按钮
+                    if (splitBtn) splitBtn.classList.add('show');
                 } else {
                     btn.textContent = '获取';
                     btn.classList.remove('installed');
+                    // 隐藏分身按钮
+                    if (splitBtn) splitBtn.classList.remove('show');
                 }
             }
         }
@@ -1171,6 +1455,8 @@
                 if (domain.includes('bilibili')) icon = '📺';
                 if (domain.includes('baidu')) icon = '🔍';
                 if (domain.includes('github')) icon = '💻';
+                if (domain.includes('ganne2')) icon = '🎯';
+                if (domain.includes('shy')) icon = '☁️';
                 updateTabTitle(domain, icon);
             } catch(e) {
                 updateTabTitle('网页', '🌐');
@@ -1272,25 +1558,36 @@
             }
         }
 
-        // 人生重开模拟器
-        function openLifeGame() {
-            document.getElementById('lifeGameWindow').classList.add('show');
-            document.querySelector('.overlay').classList.add('show');
-            document.getElementById('lifeGameFrame').src = 'https://pipidw.github.io/ren/';
+        // 应用分身功能
+        function openSplitView(appId) {
+            var config = appConfigs[appId];
+            if (!config) return;
 
-            // 标记活跃状态
-            var dockItem = document.querySelector('[data-app="lifereset"]');
-            if (dockItem) dockItem.classList.add('active');
+            // 关闭其他窗口
+            closeBrowser();
+            closeAppStore();
+            closeAllAppWindows();
+
+            // 设置窗口标题
+            document.getElementById('splitTitle1').textContent = config.name + ' - 左';
+            document.getElementById('splitTitle2').textContent = config.name + ' - 右';
+
+            // 加载应用到两个窗口
+            document.getElementById('splitFrame1').src = config.url;
+            document.getElementById('splitFrame2').src = config.url;
+
+            // 显示分身窗口
+            document.getElementById('splitViewContainer').classList.add('show');
+            document.querySelector('.overlay').classList.add('show');
+
+            showNotification(config.name + ' 分身模式已启动');
         }
 
-        function closeLifeGame() {
-            document.getElementById('lifeGameWindow').classList.remove('show');
+        function closeSplitView() {
+            document.getElementById('splitViewContainer').classList.remove('show');
             document.querySelector('.overlay').classList.remove('show');
-            document.getElementById('lifeGameFrame').src = '';
-
-            // 移除活跃状态
-            var dockItem = document.querySelector('[data-app="lifereset"]');
-            if (dockItem) dockItem.classList.remove('active');
+            document.getElementById('splitFrame1').src = '';
+            document.getElementById('splitFrame2').src = '';
         }
 
         // 通知提示
@@ -1317,7 +1614,8 @@
         function closeAllWindows() {
             closeBrowser();
             closeAppStore();
-            closeLifeGame();
+            closeAllAppWindows();
+            closeSplitView();
         }
     </script>
 </body>
