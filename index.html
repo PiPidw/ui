@@ -5,1056 +5,232 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PiPidw Desktop</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif; overflow: hidden; background: #000; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-            overflow: hidden;
-            background: #000;
-        }
-
-        /* 启动加载界面 */
-        #boot-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.8s ease, visibility 0.8s;
-        }
-
-        #boot-screen.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-
-        .brand-text {
-            font-size: 3rem;
-            font-weight: 200;
-            letter-spacing: 0.08em;
-            color: #fff;
-        }
-
-        .progress-container {
-            width: 280px;
-            height: 2px;
-            background: #222;
-            overflow: hidden;
-            position: relative;
-            margin-top: 2.5rem;
-        }
-
-        .progress-bar {
-            height: 100%;
-            width: 0%;
-            background: #fff;
-            transition: width 0.1s linear;
-            box-shadow: 0 0 20px rgba(255,255,255,0.6);
-        }
+        /* 启动加载 */
+        #boot-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s; }
+        #boot-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .brand-text { font-size: 3rem; font-weight: 200; letter-spacing: 0.08em; color: #fff; }
+        .progress-container { width: 280px; height: 2px; background: #222; overflow: hidden; position: relative; margin-top: 2.5rem; }
+        .progress-bar { height: 100%; width: 0%; background: #fff; transition: width 0.1s linear; box-shadow: 0 0 20px rgba(255,255,255,0.6); }
 
         /* 桌面 */
-        #desktop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: url('https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&h=1080&fit=crop') center/cover no-repeat;
-            opacity: 0;
-            transform: scale(1.1);
-            transition: opacity 1.2s ease, transform 1.2s ease;
-        }
+        #desktop { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: url('https://images.pexels.com/photos/417074/pexels-photo-417074.jpeg?auto=compress&cs=tinysrgb&h=1080&fit=crop') center/cover no-repeat; opacity: 0; transform: scale(1.1); transition: opacity 1.2s ease, transform 1.2s ease; }
+        #desktop.show { opacity: 1; transform: scale(1); }
 
-        #desktop.show {
-            opacity: 1;
-            transform: scale(1);
-        }
+        /* 灵动岛 */
+        .dynamic-island-bar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%) translateY(-100px); min-width: 340px; height: 48px; background: rgba(255,255,255,0.1); backdrop-filter: blur(80px) saturate(200%); -webkit-backdrop-filter: blur(80px) saturate(200%); border-radius: 24px; display: flex; align-items: center; padding: 0 24px; gap: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.2), inset 0 0 0 1px rgba(255,255,255,0.1); z-index: 10000; opacity: 0; transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s; border: 1px solid rgba(255,255,255,0.15); }
+        #desktop.show .dynamic-island-bar { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .island-section { display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.95); font-size: 13px; font-weight: 500; }
+        .island-time { font-size: 16px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; min-width: 90px; text-align: center; }
+        .island-divider { width: 1px; height: 20px; background: rgba(255,255,255,0.2); }
+        .island-icon { width: 18px; height: 18px; fill: currentColor; opacity: 0.9; }
+        .island-menu { display: flex; gap: 16px; font-size: 13px; }
+        .island-menu span { cursor: pointer; padding: 6px 10px; border-radius: 8px; transition: all 0.2s; }
+        .island-menu span:hover { background: rgba(255,255,255,0.15); }
 
-        /* 灵动岛状态栏 */
-        .dynamic-island-bar {
-            position: fixed;
-            top: 12px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-100px);
-            min-width: 340px;
-            height: 48px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(80px) saturate(200%);
-            -webkit-backdrop-filter: blur(80px) saturate(200%);
-            border-radius: 24px;
-            display: flex;
-            align-items: center;
-            padding: 0 24px;
-            gap: 20px;
-            box-shadow: 
-                0 8px 32px rgba(0,0,0,0.15),
-                inset 0 1px 0 rgba(255,255,255,0.2),
-                inset 0 0 0 1px rgba(255,255,255,0.1);
-            z-index: 10000;
-            opacity: 0;
-            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s;
-            border: 1px solid rgba(255,255,255,0.15);
-        }
+        /* Dock */
+        .dock { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%) translateY(100px); background: rgba(255,255,255,0.1); backdrop-filter: blur(50px) saturate(180%); -webkit-backdrop-filter: blur(50px) saturate(180%); border-radius: 28px; padding: 12px 20px; display: flex; gap: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.2), inset 0 0 0 1px rgba(255,255,255,0.1); z-index: 1000; opacity: 0; transition: opacity 0.8s ease 0.8s, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s; border: 1px solid rgba(255,255,255,0.12); }
+        #desktop.show .dock { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .dock-item { width: 56px; height: 56px; border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.75)); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 4px 15px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.9); position: relative; }
+        .dock-item:hover { transform: translateY(-8px) scale(1.1); box-shadow: 0 12px 30px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.9); }
+        .dock-item::after { content: ''; position: absolute; bottom: -8px; width: 4px; height: 4px; background: rgba(255,255,255,0.9); border-radius: 50%; opacity: 0; transition: opacity 0.3s; }
+        .dock-item.active::after { opacity: 1; }
+        .dock-icon { width: 28px; height: 28px; color: #333; }
 
-        #desktop.show .dynamic-island-bar {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .island-section {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: rgba(255,255,255,0.95);
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .island-time {
-            font-size: 16px;
-            font-weight: 600;
-            color: #fff;
-            font-variant-numeric: tabular-nums;
-            letter-spacing: 0.5px;
-            min-width: 90px;
-            text-align: center;
-        }
-
-        .island-divider {
-            width: 1px;
-            height: 20px;
-            background: rgba(255,255,255,0.2);
-        }
-
-        .island-icon {
-            width: 18px;
-            height: 18px;
-            fill: currentColor;
-            opacity: 0.9;
-        }
-
-        .island-menu {
-            display: flex;
-            gap: 16px;
-            font-size: 13px;
-        }
-
-        .island-menu span {
-            cursor: pointer;
-            padding: 6px 10px;
-            border-radius: 8px;
-            transition: all 0.2s;
-        }
-
-        .island-menu span:hover {
-            background: rgba(255,255,255,0.15);
-        }
-
-        /* Dock栏 */
-        .dock {
-            position: fixed;
-            bottom: 12px;
-            left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(50px) saturate(180%);
-            -webkit-backdrop-filter: blur(50px) saturate(180%);
-            border-radius: 28px;
-            padding: 12px 20px;
-            display: flex;
-            gap: 16px;
-            box-shadow: 
-                0 8px 32px rgba(0,0,0,0.2),
-                inset 0 1px 0 rgba(255,255,255,0.2),
-                inset 0 0 0 1px rgba(255,255,255,0.1);
-            z-index: 1000;
-            opacity: 0;
-            transition: opacity 0.8s ease 0.8s, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s;
-            border: 1px solid rgba(255,255,255,0.12);
-        }
-
-        #desktop.show .dock {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .dock-item {
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.75));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 
-                0 4px 15px rgba(0,0,0,0.15),
-                inset 0 1px 0 rgba(255,255,255,0.9);
-            position: relative;
-        }
-
-        .dock-item:hover {
-            transform: translateY(-8px) scale(1.1);
-            box-shadow: 
-                0 12px 30px rgba(0,0,0,0.25),
-                inset 0 1px 0 rgba(255,255,255,0.9);
-        }
-
-        .dock-item::after {
-            content: '';
-            position: absolute;
-            bottom: -8px;
-            width: 4px;
-            height: 4px;
-            background: rgba(255,255,255,0.9);
-            border-radius: 50%;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .dock-item.active::after {
-            opacity: 1;
-        }
-
-        .dock-icon {
-            width: 28px;
-            height: 28px;
-            color: #333;
-        }
-
-        /* Edge 浏览器窗口 */
-        .edge-browser {
-            position: fixed;
-            top: 70px;
-            left: 50%;
-            width: 90vw;
-            height: 85vh;
-            max-width: 1400px;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(60px) saturate(200%);
-            -webkit-backdrop-filter: blur(60px) saturate(200%);
-            border-radius: 20px;
-            box-shadow: 
-                0 25px 80px rgba(0,0,0,0.35),
-                inset 0 1px 0 rgba(255,255,255,0.8);
-            transform: translateX(-50%) scale(0.9);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            z-index: 2000;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.4);
-        }
-
-        .edge-browser.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(-50%) scale(1);
-        }
-
-        /* 标签栏 */
-        .edge-tabs-bar {
-            height: 40px;
-            background: rgba(243, 243, 243, 0.98);
-            border-bottom: 1px solid rgba(0,0,0,0.06);
-            display: flex;
-            align-items: flex-end;
-            padding: 0 8px;
-            gap: 2px;
-        }
-
-        .edge-tab {
-            height: 36px;
-            min-width: 140px;
-            max-width: 200px;
-            background: transparent;
-            border-radius: 8px 8px 0 0;
-            display: flex;
-            align-items: center;
-            padding: 0 10px;
-            gap: 8px;
-            cursor: pointer;
-            font-size: 12px;
-            color: #5f6368;
-            position: relative;
-            transition: all 0.2s;
-            border: 1px solid transparent;
-            border-bottom: none;
-            margin-bottom: -1px;
-        }
-
-        .edge-tab:hover {
-            background: rgba(255,255,255,0.5);
-        }
-
-        .edge-tab.active {
-            background: #fff;
-            color: #1a73e8;
-            border-color: rgba(0,0,0,0.08);
-            border-bottom: 2px solid #1a73e8;
-        }
-
-        .edge-tab-icon {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            color: #fff;
-        }
-
-        .edge-tab-title {
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .edge-tab-close {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            opacity: 0;
-            transition: all 0.2s;
-        }
-
-        .edge-tab:hover .edge-tab-close {
-            opacity: 1;
-        }
-
-        .edge-tab-close:hover {
-            background: rgba(0,0,0,0.1);
-        }
-
-        .edge-new-tab {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 16px;
-            color: #5f6368;
-            transition: all 0.2s;
-            margin-bottom: 4px;
-        }
-
-        .edge-new-tab:hover {
-            background: rgba(0,0,0,0.05);
-        }
-
-        /* 工具栏 */
-        .edge-toolbar {
-            height: 44px;
-            background: #fff;
-            display: flex;
-            align-items: center;
-            padding: 0 12px;
-            gap: 10px;
-            border-bottom: 1px solid rgba(0,0,0,0.06);
-        }
-
-        .edge-controls {
-            display: flex;
-            gap: 4px;
-        }
-
-        .edge-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            border: none;
-            background: transparent;
-            transition: all 0.2s;
-        }
-
-        .edge-btn:hover {
-            background: rgba(0,0,0,0.05);
-        }
-
-        .edge-btn svg {
-            width: 16px;
-            height: 16px;
-            fill: #5f6368;
-        }
-
-        .edge-address-container {
-            flex: 1;
-            height: 32px;
-            background: rgba(241, 243, 244, 0.8);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            padding: 0 14px;
-            gap: 10px;
-            transition: all 0.2s;
-            border: 1px solid transparent;
-        }
-
-        .edge-address-container:focus-within {
-            background: #fff;
-            border-color: rgba(26, 115, 232, 0.3);
-            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
-        }
-
-        .edge-address-container svg {
-            width: 14px;
-            height: 14px;
-            fill: #5f6368;
-            flex-shrink: 0;
-        }
-
-        .edge-address-input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            font-size: 13px;
-            color: #202124;
-            outline: none;
-        }
-
-        .edge-actions {
-            display: flex;
-            gap: 4px;
-        }
-
-        /* 主页按钮 - 蓝色高亮 */
-        .home-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            border: none;
-            background: rgba(26, 115, 232, 0.1);
-            transition: all 0.2s;
-        }
-
-        .home-btn:hover {
-            background: rgba(26, 115, 232, 0.2);
-        }
-
-        .home-btn svg {
-            width: 16px;
-            height: 16px;
-            fill: #1a73e8;
-        }
-
-        /* 内容区域 */
-        .edge-content {
-            flex: 1;
-            background: #fff;
-            overflow: hidden;
-            position: relative;
-        }
-
-        /* 新标签页 */
-        .edge-newtab {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(180deg, #f8f9fa 0%, #e8eaed 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 50px 40px;
-            gap: 35px;
-            overflow-y: auto;
-        }
-
-        .edge-logo {
-            font-size: 42px;
-            font-weight: 300;
-            color: #1a73e8;
-            letter-spacing: -1px;
-        }
-
-        .edge-search-box {
-            width: 100%;
-            max-width: 580px;
-            height: 48px;
-            background: #fff;
-            border-radius: 24px;
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-            gap: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-            transition: all 0.3s;
-        }
-
-        .edge-search-box:focus-within {
-            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
-            transform: translateY(-2px);
-        }
-
-        .edge-search-box svg {
-            width: 20px;
-            height: 20px;
-            fill: #9aa0a6;
-        }
-
-        .edge-search-input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            font-size: 15px;
-            color: #202124;
-            outline: none;
-        }
-
-        .edge-shortcuts {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 20px;
-            max-width: 900px;
-            width: 100%;
-        }
-
-        .edge-shortcut {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-            transition: all 0.3s;
-            padding: 12px;
-            border-radius: 12px;
-        }
-
-        .edge-shortcut:hover {
-            background: rgba(255,255,255,0.6);
-            transform: translateY(-4px);
-        }
-
-        .edge-shortcut-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .edge-shortcut-title {
-            font-size: 12px;
-            color: #5f6368;
-            font-weight: 500;
-        }
-
-        /* 网页视图 */
-        .edge-webview {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: none;
-        }
-
-        .edge-webview.active {
-            display: block;
-        }
+        /* Edge浏览器 */
+        .edge-browser { position: fixed; top: 70px; left: 50%; width: 90vw; height: 85vh; max-width: 1400px; background: rgba(255,255,255,0.98); backdrop-filter: blur(60px) saturate(200%); -webkit-backdrop-filter: blur(60px) saturate(200%); border-radius: 20px; box-shadow: 0 25px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.8); transform: translateX(-50%) scale(0.9); opacity: 0; visibility: hidden; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 2000; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.4); }
+        .edge-browser.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
+        .edge-tabs-bar { height: 40px; background: rgba(243,243,243,0.98); border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; align-items: flex-end; padding: 0 8px; gap: 2px; }
+        .edge-tab { height: 36px; min-width: 140px; max-width: 200px; background: transparent; border-radius: 8px 8px 0 0; display: flex; align-items: center; padding: 0 10px; gap: 8px; cursor: pointer; font-size: 12px; color: #5f6368; position: relative; transition: all 0.2s; border: 1px solid transparent; border-bottom: none; margin-bottom: -1px; }
+        .edge-tab:hover { background: rgba(255,255,255,0.5); }
+        .edge-tab.active { background: #fff; color: #1a73e8; border-color: rgba(0,0,0,0.08); border-bottom: 2px solid #1a73e8; }
+        .edge-tab-icon { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; }
+        .edge-tab-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .edge-tab-close { width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; opacity: 0; transition: all 0.2s; }
+        .edge-tab:hover .edge-tab-close { opacity: 1; }
+        .edge-tab-close:hover { background: rgba(0,0,0,0.1); }
+        .edge-new-tab { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; color: #5f6368; transition: all 0.2s; margin-bottom: 4px; }
+        .edge-new-tab:hover { background: rgba(0,0,0,0.05); }
+        .edge-toolbar { height: 44px; background: #fff; display: flex; align-items: center; padding: 0 12px; gap: 10px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+        .edge-controls { display: flex; gap: 4px; }
+        .edge-btn { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; background: transparent; transition: all 0.2s; }
+        .edge-btn:hover { background: rgba(0,0,0,0.05); }
+        .edge-btn svg { width: 16px; height: 16px; fill: #5f6368; }
+        .edge-address-container { flex: 1; height: 32px; background: rgba(241,243,244,0.8); border-radius: 16px; display: flex; align-items: center; padding: 0 14px; gap: 10px; transition: all 0.2s; border: 1px solid transparent; }
+        .edge-address-container:focus-within { background: #fff; border-color: rgba(26,115,232,0.3); box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
+        .edge-address-container svg { width: 14px; height: 14px; fill: #5f6368; flex-shrink: 0; }
+        .edge-address-input { flex: 1; border: none; background: transparent; font-size: 13px; color: #202124; outline: none; }
+        .edge-actions { display: flex; gap: 4px; }
+        .home-btn { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; background: rgba(26,115,232,0.1); transition: all 0.2s; }
+        .home-btn:hover { background: rgba(26,115,232,0.2); }
+        .home-btn svg { width: 16px; height: 16px; fill: #1a73e8; }
+        .edge-content { flex: 1; background: #fff; overflow: hidden; position: relative; }
+        .edge-newtab { width: 100%; height: 100%; background: linear-gradient(180deg, #f8f9fa 0%, #e8eaed 100%); display: flex; flex-direction: column; align-items: center; padding: 50px 40px; gap: 35px; overflow-y: auto; }
+        .edge-logo { font-size: 42px; font-weight: 300; color: #1a73e8; letter-spacing: -1px; }
+        .edge-search-box { width: 100%; max-width: 580px; height: 48px; background: #fff; border-radius: 24px; display: flex; align-items: center; padding: 0 20px; gap: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); transition: all 0.3s; }
+        .edge-search-box:focus-within { box-shadow: 0 8px 30px rgba(0,0,0,0.12); transform: translateY(-2px); }
+        .edge-search-box svg { width: 20px; height: 20px; fill: #9aa0a6; }
+        .edge-search-input { flex: 1; border: none; background: transparent; font-size: 15px; color: #202124; outline: none; }
+        .edge-shortcuts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; max-width: 900px; width: 100%; }
+        .edge-shortcut { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; transition: all 0.3s; padding: 12px; border-radius: 12px; }
+        .edge-shortcut:hover { background: rgba(255,255,255,0.6); transform: translateY(-4px); }
+        .edge-shortcut-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .edge-shortcut-title { font-size: 12px; color: #5f6368; font-weight: 500; }
+        .edge-webview { width: 100%; height: 100%; border: none; display: none; }
+        .edge-webview.active { display: block; }
 
         /* 应用商城 */
-        .appstore-window {
-            position: fixed;
-            top: 70px;
-            left: 50%;
-            width: 90vw;
-            height: 85vh;
-            max-width: 1000px;
-            background: rgba(245, 245, 247, 0.98);
-            backdrop-filter: blur(60px) saturate(200%);
-            -webkit-backdrop-filter: blur(60px) saturate(200%);
-            border-radius: 24px;
-            box-shadow: 
-                0 25px 80px rgba(0,0,0,0.3),
-                inset 0 1px 0 rgba(255,255,255,0.8);
-            transform: translateX(-50%) scale(0.9);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            z-index: 2000;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.4);
-        }
-
-        .appstore-window.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(-50%) scale(1);
-        }
-
-        .appstore-header {
-            height: 56px;
-            background: rgba(255, 255, 255, 0.9);
-            border-bottom: 1px solid rgba(0,0,0,0.06);
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-            gap: 16px;
-        }
-
-        .appstore-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #1d1d1f;
-            flex: 1;
-            text-align: center;
-        }
-
-        .appstore-content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-        }
-
-        .apps-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
-        }
-
-        .app-card {
-            background: #fff;
-            border-radius: 16px;
-            padding: 16px;
-            display: flex;
-            gap: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-        }
-
-        .app-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-        }
-
-        .app-icon {
-            width: 64px;
-            height: 64px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            flex-shrink: 0;
-        }
-
-        .app-info {
-            flex: 1;
-        }
-
-        .app-name {
-            font-size: 15px;
-            font-weight: 600;
-            color: #1d1d1f;
-            margin-bottom: 4px;
-        }
-
-        .app-category {
-            font-size: 12px;
-            color: #86868b;
-            margin-bottom: 8px;
-        }
-
-        .app-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .download-btn {
-            padding: 6px 16px;
-            background: #007aff;
-            color: #fff;
-            border: none;
-            border-radius: 16px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .download-btn:hover {
-            background: #0051d5;
-        }
-
-        .download-btn.installed {
-            background: #34c759;
-        }
-
-        .split-btn {
-            padding: 6px 12px;
-            background: rgba(0,0,0,0.05);
-            color: #007aff;
-            border: 1px solid #007aff;
-            border-radius: 16px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: none;
-        }
-
-        .split-btn:hover {
-            background: #007aff;
-            color: #fff;
-        }
-
-        .split-btn.show {
-            display: block;
-        }
+        .appstore-window { position: fixed; top: 70px; left: 50%; width: 90vw; height: 85vh; max-width: 1000px; background: rgba(245,245,247,0.98); backdrop-filter: blur(60px) saturate(200%); -webkit-backdrop-filter: blur(60px) saturate(200%); border-radius: 24px; box-shadow: 0 25px 80px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.8); transform: translateX(-50%) scale(0.9); opacity: 0; visibility: hidden; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 2000; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.4); }
+        .appstore-window.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
+        .appstore-header { height: 56px; background: rgba(255,255,255,0.9); border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; align-items: center; padding: 0 20px; gap: 16px; }
+        .appstore-title { font-size: 18px; font-weight: 700; color: #1d1d1f; flex: 1; text-align: center; }
+        .appstore-content { flex: 1; overflow-y: auto; padding: 20px; }
+        .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .app-card { background: #fff; border-radius: 16px; padding: 16px; display: flex; gap: 14px; cursor: pointer; transition: all 0.3s; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+        .app-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+        .app-icon { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #f093fb, #f5576c); display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+        .app-info { flex: 1; }
+        .app-name { font-size: 15px; font-weight: 600; color: #1d1d1f; margin-bottom: 4px; }
+        .app-category { font-size: 12px; color: #86868b; margin-bottom: 8px; }
+        .app-actions { display: flex; gap: 8px; }
+        .download-btn { padding: 6px 16px; background: #007aff; color: #fff; border: none; border-radius: 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .download-btn:hover { background: #0051d5; }
+        .download-btn.installed { background: #34c759; }
+        .split-btn { padding: 6px 12px; background: rgba(0,0,0,0.05); color: #007aff; border: 1px solid #007aff; border-radius: 16px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: none; }
+        .split-btn:hover { background: #007aff; color: #fff; }
+        .split-btn.show { display: block; }
 
         /* 遮罩层 */
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.25);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s;
-            z-index: 1500;
-        }
-
-        .overlay.show {
-            opacity: 1;
-            visibility: visible;
-        }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.25); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 1500; }
+        .overlay.show { opacity: 1; visibility: visible; }
 
         /* 启动完成提示 */
-        .boot-complete {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            color: #fff;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.5s;
-            z-index: 3000;
-        }
+        .boot-complete { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; color: #fff; opacity: 0; pointer-events: none; transition: opacity 0.5s; z-index: 3000; }
+        .boot-complete.show { opacity: 1; }
+        .boot-complete h1 { font-size: 52px; font-weight: 300; margin-bottom: 16px; text-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .boot-complete p { font-size: 20px; opacity: 0.9; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
 
-        .boot-complete.show {
-            opacity: 1;
-        }
+        /* 应用窗口 */
+        .app-window { position: fixed; top: 70px; left: 50%; width: 90vw; height: 85vh; max-width: 1200px; background: rgba(255,255,255,0.98); backdrop-filter: blur(60px) saturate(200%); -webkit-backdrop-filter: blur(60px) saturate(200%); border-radius: 20px; box-shadow: 0 25px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.8); transform: translateX(-50%) scale(0.9); opacity: 0; visibility: hidden; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 2000; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.4); }
+        .app-window.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
+        .app-window-header { height: 44px; background: rgba(243,243,243,0.98); border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; align-items: center; padding: 0 16px; gap: 12px; }
+        .app-window-title { flex: 1; font-size: 14px; font-weight: 500; color: #1d1d1f; text-align: center; }
+        .app-window-close { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; cursor: pointer; transition: all 0.2s; }
+        .app-window-close:hover { transform: scale(1.2); }
+        .app-window-content { flex: 1; overflow: hidden; }
+        .app-window-content iframe { width: 100%; height: 100%; border: none; }
 
-        .boot-complete h1 {
-            font-size: 52px;
-            font-weight: 300;
-            margin-bottom: 16px;
-            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
-        }
+        /* 分身窗口 */
+        .split-view-container { position: fixed; top: 70px; left: 50%; width: 95vw; height: 85vh; max-width: 1600px; transform: translateX(-50%) scale(0.9); opacity: 0; visibility: hidden; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 2000; display: flex; gap: 10px; padding: 0 10px; }
+        .split-view-container.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
+        .split-window { flex: 1; background: rgba(255,255,255,0.98); backdrop-filter: blur(60px) saturate(200%); -webkit-backdrop-filter: blur(60px) saturate(200%); border-radius: 20px; box-shadow: 0 25px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.8); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.4); }
+        .split-window-header { height: 44px; background: rgba(243,243,243,0.98); border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; align-items: center; padding: 0 16px; gap: 12px; }
+        .split-window-title { flex: 1; font-size: 14px; font-weight: 500; color: #1d1d1f; text-align: center; }
+        .split-window-close { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; cursor: pointer; transition: all 0.2s; }
+        .split-window-close:hover { transform: scale(1.2); }
+        .split-window-content { flex: 1; overflow: hidden; position: relative; }
+        .split-window-content iframe { width: 100%; height: 100%; border: none; }
+        .split-divider { width: 10px; display: flex; align-items: center; justify-content: center; }
+        .split-divider-line { width: 4px; height: 60px; background: rgba(255,255,255,0.5); border-radius: 2px; }
 
-        .boot-complete p {
-            font-size: 20px;
-            opacity: 0.9;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-        }
+        /* ========== 极简系统升级窗口 ========== */
+        .sysupgrade-window { position: fixed; top: 70px; left: 50%; width: 90vw; height: 85vh; max-width: 520px; background: #000; border-radius: 24px; box-shadow: 0 25px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1); transform: translateX(-50%) scale(0.9); opacity: 0; visibility: hidden; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 2000; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+        .sysupgrade-window.show { opacity: 1; visibility: visible; transform: translateX(-50%) scale(1); }
+        .sysupgrade-header { height: 52px; background: transparent; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; padding: 0 20px; gap: 16px; }
+        .sysupgrade-close { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; cursor: pointer; transition: all 0.2s; }
+        .sysupgrade-close:hover { transform: scale(1.2); }
+        .sysupgrade-title { flex: 1; font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.6); text-align: center; }
+        .sysupgrade-content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; position: relative; }
 
-        /* 应用窗口 - 通用样式 */
-        .app-window {
-            position: fixed;
-            top: 70px;
-            left: 50%;
-            width: 90vw;
-            height: 85vh;
-            max-width: 1200px;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(60px) saturate(200%);
-            -webkit-backdrop-filter: blur(60px) saturate(200%);
-            border-radius: 20px;
-            box-shadow: 
-                0 25px 80px rgba(0,0,0,0.35),
-                inset 0 1px 0 rgba(255,255,255,0.8);
-            transform: translateX(-50%) scale(0.9);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            z-index: 2000;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.4);
-        }
+        .minimal-upgrade { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; max-width: 320px; }
+        .minimal-icon { width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 32px; box-shadow: 0 12px 40px rgba(102,126,234,0.3); }
+        .minimal-title { font-size: 24px; font-weight: 600; color: #fff; margin-bottom: 8px; letter-spacing: -0.3px; }
+        .minimal-version { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 40px; font-family: 'SF Mono', monospace; }
+        .minimal-line { width: 40px; height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 40px; }
+        .minimal-desc { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.8; margin-bottom: 48px; }
+        .minimal-progress { width: 100%; height: 2px; background: rgba(255,255,255,0.08); border-radius: 1px; overflow: hidden; margin-bottom: 16px; opacity: 0; transition: opacity 0.3s; }
+        .minimal-progress.show { opacity: 1; }
+        .minimal-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 1px; transition: width 0.3s ease; }
+        .minimal-status { font-size: 12px; color: rgba(255,255,255,0.3); margin-bottom: 32px; opacity: 0; transition: opacity 0.3s; min-height: 18px; }
+        .minimal-status.show { opacity: 1; }
+        .minimal-btn { width: 100%; padding: 14px 24px; border-radius: 12px; font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.25s; border: none; outline: none; }
+        .minimal-btn-primary { background: #fff; color: #000; }
+        .minimal-btn-primary:hover { background: rgba(255,255,255,0.9); transform: translateY(-1px); }
+        .minimal-btn-primary:active { transform: translateY(0); }
+        .minimal-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .minimal-btn-secondary { background: transparent; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1); margin-top: 12px; }
+        .minimal-btn-secondary:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); }
 
-        .app-window.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(-50%) scale(1);
-        }
+        .minimal-success { display: none; flex-direction: column; align-items: center; text-align: center; animation: fadeUp 0.5s ease; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .minimal-success-icon { width: 64px; height: 64px; border-radius: 50%; background: #34c759; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 24px; }
+        .minimal-success-title { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+        .minimal-success-desc { font-size: 14px; color: rgba(255,255,255,0.4); margin-bottom: 32px; }
 
-        .app-window-header {
-            height: 44px;
-            background: rgba(243, 243, 243, 0.98);
-            border-bottom: 1px solid rgba(0,0,0,0.06);
-            display: flex;
-            align-items: center;
-            padding: 0 16px;
-            gap: 12px;
-        }
-
-        .app-window-title {
-            flex: 1;
-            font-size: 14px;
-            font-weight: 500;
-            color: #1d1d1f;
-            text-align: center;
-        }
-
-        .app-window-close {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #ff5f57;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .app-window-close:hover {
-            transform: scale(1.2);
-        }
-
-        .app-window-content {
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .app-window-content iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        /* 应用分身窗口 */
-        .split-view-container {
-            position: fixed;
-            top: 70px;
-            left: 50%;
-            width: 95vw;
-            height: 85vh;
-            max-width: 1600px;
-            transform: translateX(-50%) scale(0.9);
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-            z-index: 2000;
-            display: flex;
-            gap: 10px;
-            padding: 0 10px;
-        }
-
-        .split-view-container.show {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(-50%) scale(1);
-        }
-
-        .split-window {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(60px) saturate(200%);
-            -webkit-backdrop-filter: blur(60px) saturate(200%);
-            border-radius: 20px;
-            box-shadow: 
-                0 25px 80px rgba(0,0,0,0.35),
-                inset 0 1px 0 rgba(255,255,255,0.8);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.4);
-        }
-
-        .split-window-header {
-            height: 44px;
-            background: rgba(243, 243, 243, 0.98);
-            border-bottom: 1px solid rgba(0,0,0,0.06);
-            display: flex;
-            align-items: center;
-            padding: 0 16px;
-            gap: 12px;
-        }
-
-        .split-window-title {
-            flex: 1;
-            font-size: 14px;
-            font-weight: 500;
-            color: #1d1d1f;
-            text-align: center;
-        }
-
-        .split-window-close {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #ff5f57;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .split-window-close:hover {
-            transform: scale(1.2);
-        }
-
-        .split-window-content {
-            flex: 1;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .split-window-content iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        .split-divider {
-            width: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .split-divider-line {
-            width: 4px;
-            height: 60px;
-            background: rgba(255,255,255,0.5);
-            border-radius: 2px;
-        }
+        /* 系统提示 */
+        .system-toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(255,255,255,0.1); backdrop-filter: blur(20px); color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 10001; opacity: 0; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.1); pointer-events: none; }
+        .system-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
-<base target="_blank">
 <base target="_blank">
 </head>
 <body>
-    <!-- 启动加载界面 -->
+    <!-- 启动加载 -->
     <div id="boot-screen">
         <div class="brand-text">PiPidw</div>
-        <div class="progress-container">
-            <div class="progress-bar" id="progress-bar"></div>
-        </div>
+        <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
     </div>
 
     <!-- 桌面 -->
     <div id="desktop">
-        <!-- 灵动岛状态栏 -->
         <div class="dynamic-island-bar">
-            <div class="island-section island-menu">
-                <span>文件</span>
-                <span>编辑</span>
-                <span>视图</span>
-            </div>
+            <div class="island-section island-menu"><span>文件</span><span>编辑</span><span>视图</span></div>
             <div class="island-divider"></div>
             <div class="island-section">
-                <svg class="island-icon" viewBox="0 0 24 24">
-                    <path d="M12 3c-4.8 0-9 3.86-9 9 0 2.12.74 4.07 1.97 5.61L3 21l3.39-1.97A8.93 8.93 0 0 0 12 21c4.97 0 9-3.86 9-9s-4.03-9-9-9z"/>
-                </svg>
+                <svg class="island-icon" viewBox="0 0 24 24"><path d="M12 3c-4.8 0-9 3.86-9 9 0 2.12.74 4.07 1.97 5.61L3 21l3.39-1.97A8.93 8.93 0 0 0 12 21c4.97 0 9-3.86 9-9s-4.03-9-9-9z"/></svg>
             </div>
             <div class="island-divider"></div>
             <div class="island-time" id="island-clock">12:00:00</div>
         </div>
 
-        <!-- Dock栏 -->
         <div class="dock" id="dock">
             <div class="dock-item" onclick="openAppStore()" title="应用商城" data-app="appstore">
-                <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                </svg>
+                <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
             </div>
             <div class="dock-item" onclick="openBrowser()" title="Edge 浏览器" data-app="browser">
-                <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                </svg>
+                <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             </div>
-            <!-- 动态添加的应用将插入到这里 -->
+            <div class="dock-item" onclick="openSysUpgrade()" title="系统升级" data-app="sysupgrade" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                <div style="width: 28px; height: 28px; font-size: 22px; display: flex; align-items: center; justify-content: center;">🚀</div>
+            </div>
         </div>
     </div>
 
-    <!-- 遮罩层 -->
     <div class="overlay" onclick="closeAllWindows()"></div>
 
-    <!-- Edge 浏览器窗口 -->
+    <!-- Edge浏览器 -->
     <div class="edge-browser" id="edgeBrowser">
-        <!-- 标签栏 -->
         <div class="edge-tabs-bar">
-            <div class="edge-tab active" id="tab-0">
-                <div class="edge-tab-icon">🏠</div>
-                <span class="edge-tab-title">新标签页</span>
-                <span class="edge-tab-close">×</span>
-            </div>
+            <div class="edge-tab active" id="tab-0"><div class="edge-tab-icon">🏠</div><span class="edge-tab-title">新标签页</span><span class="edge-tab-close">×</span></div>
             <div class="edge-new-tab">+</div>
         </div>
-
-        <!-- 工具栏 -->
         <div class="edge-toolbar">
             <div class="edge-controls">
-                <button class="edge-btn" onclick="goBack()" title="后退">
-                    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
-                </button>
-                <button class="edge-btn" onclick="goForward()" title="前进">
-                    <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
-                </button>
-                <button class="edge-btn" onclick="refresh()" title="刷新">
-                    <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-                </button>
-                <!-- 主页按钮 -->
-                <button class="home-btn" onclick="goHome()" title="返回主页">
-                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-                </button>
+                <button class="edge-btn" onclick="goBack()" title="后退"><svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+                <button class="edge-btn" onclick="goForward()" title="前进"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+                <button class="edge-btn" onclick="refresh()" title="刷新"><svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button>
+                <button class="home-btn" onclick="goHome()" title="返回主页"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></button>
             </div>
-
             <div class="edge-address-container">
                 <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
                 <input type="text" class="edge-address-input" id="addressInput" placeholder="搜索或输入网址" onkeydown="handleAddressKey(event)">
             </div>
-
             <div class="edge-actions">
-                <button class="edge-btn" onclick="closeBrowser()" title="关闭">
-                    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-                </button>
+                <button class="edge-btn" onclick="closeBrowser()" title="关闭"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
             </div>
         </div>
-
-        <!-- 内容区域 -->
         <div class="edge-content" id="edgeContent">
-            <!-- 新标签页主页 -->
             <div class="edge-newtab" id="newTabPage">
                 <div class="edge-logo">PiPidw Browser</div>
                 <div class="edge-search-box">
@@ -1062,30 +238,13 @@
                     <input type="text" class="edge-search-input" placeholder="搜索或输入网址" onkeydown="handleSearchKey(event)">
                 </div>
                 <div class="edge-shortcuts">
-                    <div class="edge-shortcut" onclick="openUrl('https://www.baidu.com')">
-                        <div class="edge-shortcut-icon" style="background: #2932e1; color: white;">B</div>
-                        <span class="edge-shortcut-title">百度</span>
-                    </div>
-                    <div class="edge-shortcut" onclick="openUrl('https://www.bilibili.com')">
-                        <div class="edge-shortcut-icon" style="background: #fb7299; color: white;">B</div>
-                        <span class="edge-shortcut-title">哔哩哔哩</span>
-                    </div>
-                    <div class="edge-shortcut" onclick="openUrl('https://www.douyin.com')">
-                        <div class="edge-shortcut-icon" style="background: #000; color: white;">🎵</div>
-                        <span class="edge-shortcut-title">抖音</span>
-                    </div>
-                    <div class="edge-shortcut" onclick="openUrl('https://www.github.com')">
-                        <div class="edge-shortcut-icon" style="background: #24292e; color: white;">G</div>
-                        <span class="edge-shortcut-title">GitHub</span>
-                    </div>
-                    <div class="edge-shortcut" onclick="openUrl('https://pipidw.github.io/MobileGames/')">
-                        <div class="edge-shortcut-icon" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">🎮</div>
-                        <span class="edge-shortcut-title">游戏</span>
-                    </div>
+                    <div class="edge-shortcut" onclick="openUrl('https://www.baidu.com')"><div class="edge-shortcut-icon" style="background: #2932e1; color: white;">B</div><span class="edge-shortcut-title">百度</span></div>
+                    <div class="edge-shortcut" onclick="openUrl('https://www.bilibili.com')"><div class="edge-shortcut-icon" style="background: #fb7299; color: white;">B</div><span class="edge-shortcut-title">哔哩哔哩</span></div>
+                    <div class="edge-shortcut" onclick="openUrl('https://www.douyin.com')"><div class="edge-shortcut-icon" style="background: #000; color: white;">🎵</div><span class="edge-shortcut-title">抖音</span></div>
+                    <div class="edge-shortcut" onclick="openUrl('https://www.github.com')"><div class="edge-shortcut-icon" style="background: #24292e; color: white;">G</div><span class="edge-shortcut-title">GitHub</span></div>
+                    <div class="edge-shortcut" onclick="openUrl('https://pipidw.github.io/MobileGames/')"><div class="edge-shortcut-icon" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">🎮</div><span class="edge-shortcut-title">游戏</span></div>
                 </div>
             </div>
-
-            <!-- 网页视图 -->
             <iframe class="edge-webview" id="webview" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-top-navigation" referrerpolicy="no-referrer"></iframe>
         </div>
     </div>
@@ -1093,249 +252,110 @@
     <!-- 应用商城 -->
     <div class="appstore-window" id="appstoreWindow">
         <div class="appstore-header">
-            <div style="display: flex; gap: 8px;">
-                <div style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; cursor: pointer;" onclick="closeAppStore()"></div>
-            </div>
+            <div style="display: flex; gap: 8px;"><div style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; cursor: pointer;" onclick="closeAppStore()"></div></div>
             <div class="appstore-title">App Store</div>
         </div>
         <div class="appstore-content">
             <div class="apps-grid">
-                <div class="app-card" data-app-id="mobilegames">
-                    <div class="app-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">🎮</div>
-                    <div class="app-info">
-                        <div class="app-name">Mobile Games</div>
-                        <div class="app-category">游戏合集 • 网页版</div>
-                        <div class="app-actions">
-                            <button class="download-btn" id="btn-mobilegames" onclick="installApp('mobilegames')">获取</button>
-                            <button class="split-btn" id="split-mobilegames" onclick="openSplitView('mobilegames')">分身</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="app-card" data-app-id="ganne2">
-                    <div class="app-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);">🎯</div>
-                    <div class="app-info">
-                        <div class="app-name">Ganne 2</div>
-                        <div class="app-category">游戏 • 网页版</div>
-                        <div class="app-actions">
-                            <button class="download-btn" id="btn-ganne2" onclick="installApp('ganne2')">获取</button>
-                            <button class="split-btn" id="split-ganne2" onclick="openSplitView('ganne2')">分身</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="app-card" data-app-id="cloudspace">
-                    <div class="app-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">☁️</div>
-                    <div class="app-info">
-                        <div class="app-name">云空间</div>
-                        <div class="app-category">工具 • 云存储</div>
-                        <div class="app-actions">
-                            <button class="download-btn" id="btn-cloudspace" onclick="installApp('cloudspace')">获取</button>
-                            <button class="split-btn" id="split-cloudspace" onclick="openSplitView('cloudspace')">分身</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="app-card" data-app-id="lifereset">
-                    <div class="app-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🔄</div>
-                    <div class="app-info">
-                        <div class="app-name">人生重开模拟器</div>
-                        <div class="app-category">模拟 • 文字游戏</div>
-                        <div class="app-actions">
-                            <button class="download-btn" id="btn-lifereset" onclick="installApp('lifereset')">获取</button>
-                            <button class="split-btn" id="split-lifereset" onclick="openSplitView('lifereset')">分身</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="app-card" data-app-id="jump">
-                    <div class="app-icon" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">🦘</div>
-                    <div class="app-info">
-                        <div class="app-name">跳一跳 3D</div>
-                        <div class="app-category">休闲 • 跳跃游戏</div>
-                        <div class="app-actions">
-                            <button class="download-btn" id="btn-jump" onclick="installApp('jump')">获取</button>
-                            <button class="split-btn" id="split-jump" onclick="openSplitView('jump')">分身</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="app-card" data-app-id="ren2">
-                    <div class="app-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">✨</div>
-                    <div class="app-info">
-                        <div class="app-name">人生重开模拟器 Pro</div>
-                        <div class="app-category">模拟 • 无限可能版</div>
-                        <div class="app-actions">
-                            <button class="download-btn" id="btn-ren2" onclick="installApp('ren2')">获取</button>
-                            <button class="split-btn" id="split-ren2" onclick="openSplitView('ren2')">分身</button>
-                        </div>
-                    </div>
-                </div>
+                <div class="app-card" data-app-id="mobilegames"><div class="app-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">🎮</div><div class="app-info"><div class="app-name">Mobile Games</div><div class="app-category">游戏合集</div><div class="app-actions"><button class="download-btn" id="btn-mobilegames" onclick="installApp('mobilegames')">获取</button><button class="split-btn" id="split-mobilegames" onclick="openSplitView('mobilegames')">分身</button></div></div></div>
+                <div class="app-card" data-app-id="ganne2"><div class="app-icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);">🎯</div><div class="app-info"><div class="app-name">Ganne 2</div><div class="app-category">游戏</div><div class="app-actions"><button class="download-btn" id="btn-ganne2" onclick="installApp('ganne2')">获取</button><button class="split-btn" id="split-ganne2" onclick="openSplitView('ganne2')">分身</button></div></div></div>
+                <div class="app-card" data-app-id="cloudspace"><div class="app-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">☁️</div><div class="app-info"><div class="app-name">云空间</div><div class="app-category">工具</div><div class="app-actions"><button class="download-btn" id="btn-cloudspace" onclick="installApp('cloudspace')">获取</button><button class="split-btn" id="split-cloudspace" onclick="openSplitView('cloudspace')">分身</button></div></div></div>
+                <div class="app-card" data-app-id="lifereset"><div class="app-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">🔄</div><div class="app-info"><div class="app-name">人生重开模拟器</div><div class="app-category">模拟</div><div class="app-actions"><button class="download-btn" id="btn-lifereset" onclick="installApp('lifereset')">获取</button><button class="split-btn" id="split-lifereset" onclick="openSplitView('lifereset')">分身</button></div></div></div>
+                <div class="app-card" data-app-id="jump"><div class="app-icon" style="background: linear-gradient(135deg, #f6d365, #fda085);">🦘</div><div class="app-info"><div class="app-name">跳一跳 3D</div><div class="app-category">休闲</div><div class="app-actions"><button class="download-btn" id="btn-jump" onclick="installApp('jump')">获取</button><button class="split-btn" id="split-jump" onclick="openSplitView('jump')">分身</button></div></div></div>
+                <div class="app-card" data-app-id="ren2"><div class="app-icon" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">✨</div><div class="app-info"><div class="app-name">人生重开模拟器 Pro</div><div class="app-category">模拟</div><div class="app-actions"><button class="download-btn" id="btn-ren2" onclick="installApp('ren2')">获取</button><button class="split-btn" id="split-ren2" onclick="openSplitView('ren2')">分身</button></div></div></div>
             </div>
         </div>
     </div>
 
-    <!-- 应用窗口 - Mobile Games -->
-    <div class="app-window" id="appWindow-mobilegames">
-        <div class="app-window-header">
-            <div class="app-window-close" onclick="closeAppWindow('mobilegames')"></div>
-            <div class="app-window-title">Mobile Games</div>
+    <!-- 应用窗口 -->
+    <div class="app-window" id="appWindow-mobilegames"><div class="app-window-header"><div class="app-window-close" onclick="closeAppWindow('mobilegames')"></div><div class="app-window-title">Mobile Games</div><div style="width: 12px;"></div></div><div class="app-window-content"><iframe id="appFrame-mobilegames" src=""></iframe></div></div>
+    <div class="app-window" id="appWindow-ganne2"><div class="app-window-header"><div class="app-window-close" onclick="closeAppWindow('ganne2')"></div><div class="app-window-title">Ganne 2</div><div style="width: 12px;"></div></div><div class="app-window-content"><iframe id="appFrame-ganne2" src=""></iframe></div></div>
+    <div class="app-window" id="appWindow-cloudspace"><div class="app-window-header"><div class="app-window-close" onclick="closeAppWindow('cloudspace')"></div><div class="app-window-title">云空间</div><div style="width: 12px;"></div></div><div class="app-window-content"><iframe id="appFrame-cloudspace" src=""></iframe></div></div>
+    <div class="app-window" id="appWindow-lifereset"><div class="app-window-header"><div class="app-window-close" onclick="closeAppWindow('lifereset')"></div><div class="app-window-title">人生重开模拟器</div><div style="width: 12px;"></div></div><div class="app-window-content"><iframe id="appFrame-lifereset" src=""></iframe></div></div>
+    <div class="app-window" id="appWindow-jump"><div class="app-window-header"><div class="app-window-close" onclick="closeAppWindow('jump')"></div><div class="app-window-title">跳一跳 3D</div><div style="width: 12px;"></div></div><div class="app-window-content"><iframe id="appFrame-jump" src=""></iframe></div></div>
+    <div class="app-window" id="appWindow-ren2"><div class="app-window-header"><div class="app-window-close" onclick="closeAppWindow('ren2')"></div><div class="app-window-title">人生重开模拟器 Pro</div><div style="width: 12px;"></div></div><div class="app-window-content"><iframe id="appFrame-ren2" src=""></iframe></div></div>
+
+    <!-- ========== 极简系统升级窗口 ========== -->
+    <div class="sysupgrade-window" id="sysupgradeWindow">
+        <div class="sysupgrade-header">
+            <div class="sysupgrade-close" onclick="closeSysUpgrade()"></div>
+            <div class="sysupgrade-title">系统升级</div>
             <div style="width: 12px;"></div>
         </div>
-        <div class="app-window-content">
-            <iframe id="appFrame-mobilegames" src=""></iframe>
+        <div class="sysupgrade-content">
+            <div class="minimal-upgrade" id="minimalUpgrade">
+                <div class="minimal-icon">🚀</div>
+                <div class="minimal-title">PiPidw Desktop</div>
+                <div class="minimal-version">v27.6.7</div>
+                <div class="minimal-line"></div>
+                <div class="minimal-desc">新版本已就绪<br>更轻、更快、更稳定</div>
+                <div class="minimal-progress" id="minimalProgress"><div class="minimal-progress-fill" id="minimalProgressFill"></div></div>
+                <div class="minimal-status" id="minimalStatus"></div>
+                <button class="minimal-btn minimal-btn-primary" id="btnMinimalUpgrade" onclick="startMinimalUpgrade()">立即升级</button>
+                <button class="minimal-btn minimal-btn-secondary" onclick="closeSysUpgrade()">稍后再说</button>
+            </div>
+            <div class="minimal-success" id="minimalSuccess">
+                <div class="minimal-success-icon">✓</div>
+                <div class="minimal-success-title">升级完成</div>
+                <div class="minimal-success-desc">正在进入新版本...</div>
+            </div>
         </div>
     </div>
 
-    <!-- 应用窗口 - Ganne 2 -->
-    <div class="app-window" id="appWindow-ganne2">
-        <div class="app-window-header">
-            <div class="app-window-close" onclick="closeAppWindow('ganne2')"></div>
-            <div class="app-window-title">Ganne 2</div>
-            <div style="width: 12px;"></div>
-        </div>
-        <div class="app-window-content">
-            <iframe id="appFrame-ganne2" src=""></iframe>
-        </div>
-    </div>
-
-    <!-- 应用窗口 - 云空间 -->
-    <div class="app-window" id="appWindow-cloudspace">
-        <div class="app-window-header">
-            <div class="app-window-close" onclick="closeAppWindow('cloudspace')"></div>
-            <div class="app-window-title">云空间</div>
-            <div style="width: 12px;"></div>
-        </div>
-        <div class="app-window-content">
-            <iframe id="appFrame-cloudspace" src=""></iframe>
-        </div>
-    </div>
-
-    <!-- 应用窗口 - 人生重开模拟器 -->
-    <div class="app-window" id="appWindow-lifereset">
-        <div class="app-window-header">
-            <div class="app-window-close" onclick="closeAppWindow('lifereset')"></div>
-            <div class="app-window-title">人生重开模拟器</div>
-            <div style="width: 12px;"></div>
-        </div>
-        <div class="app-window-content">
-            <iframe id="appFrame-lifereset" src=""></iframe>
-        </div>
-    </div>
-
-    <!-- 应用窗口 - 跳一跳 3D -->
-    <div class="app-window" id="appWindow-jump">
-        <div class="app-window-header">
-            <div class="app-window-close" onclick="closeAppWindow('jump')"></div>
-            <div class="app-window-title">跳一跳 3D</div>
-            <div style="width: 12px;"></div>
-        </div>
-        <div class="app-window-content">
-            <iframe id="appFrame-jump" src=""></iframe>
-        </div>
-    </div>
-
-    <!-- 应用窗口 - 人生重开模拟器 Pro -->
-    <div class="app-window" id="appWindow-ren2">
-        <div class="app-window-header">
-            <div class="app-window-close" onclick="closeAppWindow('ren2')"></div>
-            <div class="app-window-title">人生重开模拟器 Pro</div>
-            <div style="width: 12px;"></div>
-        </div>
-        <div class="app-window-content">
-            <iframe id="appFrame-ren2" src=""></iframe>
-        </div>
-    </div>
-
-    <!-- 应用分身窗口 -->
+    <!-- 分身窗口 -->
     <div class="split-view-container" id="splitViewContainer">
         <div class="split-window" id="splitWindow1">
-            <div class="split-window-header">
-                <div class="split-window-close" onclick="closeSplitView()"></div>
-                <div class="split-window-title" id="splitTitle1">窗口 1</div>
-                <div style="width: 12px;"></div>
-            </div>
-            <div class="split-window-content">
-                <iframe id="splitFrame1" src=""></iframe>
-            </div>
+            <div class="split-window-header"><div class="split-window-close" onclick="closeSplitView()"></div><div class="split-window-title" id="splitTitle1">窗口 1</div><div style="width: 12px;"></div></div>
+            <div class="split-window-content"><iframe id="splitFrame1" src=""></iframe></div>
         </div>
-        <div class="split-divider">
-            <div class="split-divider-line"></div>
-        </div>
+        <div class="split-divider"><div class="split-divider-line"></div></div>
         <div class="split-window" id="splitWindow2">
-            <div class="split-window-header">
-                <div class="split-window-close" onclick="closeSplitView()"></div>
-                <div class="split-window-title" id="splitTitle2">窗口 2</div>
-                <div style="width: 12px;"></div>
-            </div>
-            <div class="split-window-content">
-                <iframe id="splitFrame2" src=""></iframe>
-            </div>
+            <div class="split-window-header"><div class="split-window-close" onclick="closeSplitView()"></div><div class="split-window-title" id="splitTitle2">窗口 2</div><div style="width: 12px;"></div></div>
+            <div class="split-window-content"><iframe id="splitFrame2" src=""></iframe></div>
         </div>
     </div>
 
     <!-- 启动完成提示 -->
-    <div class="boot-complete" id="bootComplete">
-        <h1>欢迎使用 PiPidw</h1>
-        <p>系统已准备就绪</p>
-    </div>
+    <div class="boot-complete" id="bootComplete"><h1>欢迎使用 PiPidw</h1><p>系统已准备就绪</p></div>
+
+    <!-- 系统提示 -->
+    <div class="system-toast" id="systemToast">通知内容</div>
 
     <script>
         // 全局变量
         var installedApps = JSON.parse(localStorage.getItem('pipidw_installed_apps') || '[]');
-        var currentOpenApp = null; // 当前打开的应用ID
+        var currentOpenApp = null;
         var appConfigs = {
-            'mobilegames': {
-                name: 'Mobile Games',
-                url: 'https://pipidw.github.io/MobileGames/',
-                icon: '🎮',
-                color: 'linear-gradient(135deg, #667eea, #764ba2)',
-                type: 'window'
-            },
-            'ganne2': {
-                name: 'Ganne 2',
-                url: 'https://pipidw.github.io/Ganne2/',
-                icon: '🎯',
-                color: 'linear-gradient(135deg, #11998e, #38ef7d)',
-                type: 'window'
-            },
-            'cloudspace': {
-                name: '云空间',
-                url: 'https://pipidw.github.io/shy/',
-                icon: '☁️',
-                color: 'linear-gradient(135deg, #4facfe, #00f2fe)',
-                type: 'window'
-            },
-            'lifereset': {
-                name: '人生重开模拟器',
-                url: 'https://pipidw.github.io/ren/',
-                icon: '🔄',
-                color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
-                type: 'window'
-            },
-            'jump': {
-                name: '跳一跳 3D',
-                url: 'https://pipidw.github.io/jump/',
-                icon: '🦘',
-                color: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)',
-                type: 'window'
-            },
-            'ren2': {
-                name: '人生重开模拟器 Pro',
-                url: 'https://pipidw.github.io/ren2/',
-                icon: '✨',
-                color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
-                type: 'window'
-            }
+            'mobilegames': { name: 'Mobile Games', url: 'https://pipidw.github.io/MobileGames/', icon: '🎮', color: 'linear-gradient(135deg, #667eea, #764ba2)', type: 'window' },
+            'ganne2': { name: 'Ganne 2', url: 'https://pipidw.github.io/Ganne2/', icon: '🎯', color: 'linear-gradient(135deg, #11998e, #38ef7d)', type: 'window' },
+            'cloudspace': { name: '云空间', url: 'https://pipidw.github.io/shy/', icon: '☁️', color: 'linear-gradient(135deg, #4facfe, #00f2fe)', type: 'window' },
+            'lifereset': { name: '人生重开模拟器', url: 'https://pipidw.github.io/ren/', icon: '🔄', color: 'linear-gradient(135deg, #f093fb, #f5576c)', type: 'window' },
+            'jump': { name: '跳一跳 3D', url: 'https://pipidw.github.io/jump/', icon: '🦘', color: 'linear-gradient(135deg, #f6d365, #fda085)', type: 'window' },
+            'ren2': { name: '人生重开模拟器 Pro', url: 'https://pipidw.github.io/ren2/', icon: '✨', color: 'linear-gradient(135deg, #a8edea, #fed6e3)', type: 'window' }
         };
+
+        const NEW_VERSION_URL = 'https://pipidw.github.io/27.6.7/';
+        const UPDATE_KEY = 'pipidw_updated_v27_6_7';
+
+        // ========== 页面加载时检测是否已更新 ==========
+        (function checkUpdateStatus() {
+            var hasUpdated = localStorage.getItem(UPDATE_KEY);
+            if (hasUpdated === 'true') {
+                // 已经更新过，直接跳转
+                window.location.replace(NEW_VERSION_URL);
+                return;
+            }
+        })();
 
         // 启动动画
         window.onload = function() {
-            // 恢复已安装的应用到Dock
             restoreInstalledApps();
-
             setTimeout(function() {
                 var progress = 0;
                 var interval = setInterval(function() {
                     progress += Math.random() * 2 + 0.5;
                     if (progress > 100) progress = 100;
                     document.getElementById('progress-bar').style.width = progress + '%';
-
                     if (progress >= 100) {
                         clearInterval(interval);
                         setTimeout(function() {
@@ -1344,9 +364,7 @@
                                 document.getElementById('desktop').classList.add('show');
                                 setTimeout(function() {
                                     document.getElementById('bootComplete').classList.add('show');
-                                    setTimeout(function() {
-                                        document.getElementById('bootComplete').classList.remove('show');
-                                    }, 2500);
+                                    setTimeout(function() { document.getElementById('bootComplete').classList.remove('show'); }, 2500);
                                 }, 1500);
                             }, 400);
                         }, 500);
@@ -1355,117 +373,72 @@
             }, 800);
         };
 
-        // 恢复已安装的应用
         function restoreInstalledApps() {
             installedApps.forEach(function(appId) {
-                if (appConfigs[appId]) {
-                    addAppToDock(appId);
-                    updateAppButton(appId);
-                }
+                if (appConfigs[appId]) { addAppToDock(appId); updateAppButton(appId); }
             });
         }
 
-        // 添加应用到Dock
         function addAppToDock(appId) {
             var dock = document.getElementById('dock');
             var config = appConfigs[appId];
-
-            // 检查是否已存在
-            if (dock.querySelector('[data-app="' + appId + '"]')) {
-                return;
-            }
-
+            if (dock.querySelector('[data-app="' + appId + '"]')) return;
             var dockItem = document.createElement('div');
             dockItem.className = 'dock-item';
             dockItem.setAttribute('data-app', appId);
             dockItem.setAttribute('title', config.name);
             dockItem.onclick = function() { openApp(appId); };
-
+            dockItem.style.background = config.color;
             dockItem.innerHTML = '<div style="width: 28px; height: 28px; font-size: 22px; display: flex; align-items: center; justify-content: center;">' + config.icon + '</div>';
-
             dock.appendChild(dockItem);
         }
 
-        // 打开应用 - 使用独立窗口
         function openApp(appId) {
             var config = appConfigs[appId];
             if (!config) return;
-
-            // 关闭其他窗口
-            closeBrowser();
-            closeAppStore();
-            closeAllAppWindows();
-            closeSplitView();
-
-            // 记录当前打开的应用
+            closeBrowser(); closeAppStore(); closeSysUpgrade(); closeAllAppWindows(); closeSplitView();
             currentOpenApp = appId;
-
-            // 显示应用窗口
             var appWindow = document.getElementById('appWindow-' + appId);
             var appFrame = document.getElementById('appFrame-' + appId);
-
             if (appWindow && appFrame) {
                 appFrame.src = config.url;
                 appWindow.classList.add('show');
                 document.querySelector('.overlay').classList.add('show');
-
-                // 标记Dock活跃状态
                 var dockItem = document.querySelector('[data-app="' + appId + '"]');
                 if (dockItem) dockItem.classList.add('active');
             }
         }
 
-        // 关闭应用窗口
         function closeAppWindow(appId) {
             var appWindow = document.getElementById('appWindow-' + appId);
             var appFrame = document.getElementById('appFrame-' + appId);
-
-            if (appWindow) {
-                appWindow.classList.remove('show');
-                appFrame.src = '';
-            }
-
-            // 如果不是关闭分身窗口，则关闭遮罩
-            if (!document.getElementById('splitViewContainer').classList.contains('show')) {
+            if (appWindow) { appWindow.classList.remove('show'); appFrame.src = ''; }
+            if (!document.getElementById('splitViewContainer').classList.contains('show') && !document.getElementById('sysupgradeWindow').classList.contains('show')) {
                 document.querySelector('.overlay').classList.remove('show');
             }
-
-            // 移除Dock活跃状态
             var dockItem = document.querySelector('[data-app="' + appId + '"]');
             if (dockItem) dockItem.classList.remove('active');
-
-            if (currentOpenApp === appId) {
-                currentOpenApp = null;
-            }
+            if (currentOpenApp === appId) currentOpenApp = null;
         }
 
-        // 关闭所有应用窗口
         function closeAllAppWindows() {
-            Object.keys(appConfigs).forEach(function(appId) {
-                closeAppWindow(appId);
-            });
+            Object.keys(appConfigs).forEach(function(appId) { closeAppWindow(appId); });
         }
 
-        // 更新应用按钮状态
         function updateAppButton(appId) {
             var btn = document.getElementById('btn-' + appId);
             var splitBtn = document.getElementById('split-' + appId);
             if (btn) {
                 if (installedApps.includes(appId)) {
-                    btn.textContent = '打开';
-                    btn.classList.add('installed');
-                    // 显示分身按钮
+                    btn.textContent = '打开'; btn.classList.add('installed');
                     if (splitBtn) splitBtn.classList.add('show');
                 } else {
-                    btn.textContent = '获取';
-                    btn.classList.remove('installed');
-                    // 隐藏分身按钮
+                    btn.textContent = '获取'; btn.classList.remove('installed');
                     if (splitBtn) splitBtn.classList.remove('show');
                 }
             }
         }
 
-        // 灵动岛时间
         function updateIslandClock() {
             var now = new Date();
             var hours = now.getHours().toString().padStart(2, '0');
@@ -1476,21 +449,19 @@
         setInterval(updateIslandClock, 1000);
         updateIslandClock();
 
-        // 浏览器功能
+        // 浏览器
         function openBrowser() {
+            closeSysUpgrade();
             document.getElementById('edgeBrowser').classList.add('show');
             document.querySelector('.overlay').classList.add('show');
             document.querySelectorAll('.dock-item')[1].classList.add('active');
         }
-
         function closeBrowser() {
             document.getElementById('edgeBrowser').classList.remove('show');
             document.querySelector('.overlay').classList.remove('show');
             document.querySelectorAll('.dock-item')[1].classList.remove('active');
             document.getElementById('webview').src = '';
         }
-
-        // 返回主页
         function goHome() {
             document.getElementById('newTabPage').style.display = 'flex';
             document.getElementById('webview').classList.remove('active');
@@ -1498,16 +469,12 @@
             document.getElementById('webview').src = '';
             updateTabTitle('新标签页', '🏠');
         }
-
-        // 打开网址
         function openUrl(url) {
             document.getElementById('newTabPage').style.display = 'none';
             var webview = document.getElementById('webview');
             webview.classList.add('active');
             webview.src = url;
             document.getElementById('addressInput').value = url;
-
-            // 更新标签页标题
             try {
                 var domain = new URL(url).hostname.replace('www.', '');
                 var icon = '🌐';
@@ -1518,131 +485,68 @@
                 if (domain.includes('ganne2')) icon = '🎯';
                 if (domain.includes('shy')) icon = '☁️';
                 updateTabTitle(domain, icon);
-            } catch(e) {
-                updateTabTitle('网页', '🌐');
-            }
+            } catch(e) { updateTabTitle('网页', '🌐'); }
         }
-
         function handleAddressKey(event) {
             if (event.key === 'Enter') {
                 var url = event.target.value;
-                if (url) {
-                    if (!url.startsWith('http')) {
-                        url = 'https://' + url;
-                    }
-                    openUrl(url);
-                }
+                if (url) { if (!url.startsWith('http')) url = 'https://' + url; openUrl(url); }
             }
         }
-
         function handleSearchKey(event) {
             if (event.key === 'Enter') {
                 var query = event.target.value;
                 if (query) {
-                    if (query.includes('.') && !query.includes(' ')) {
-                        openUrl('https://' + query);
-                    } else {
-                        openUrl('https://www.bing.com/search?q=' + encodeURIComponent(query));
-                    }
+                    if (query.includes('.') && !query.includes(' ')) openUrl('https://' + query);
+                    else openUrl('https://www.bing.com/search?q=' + encodeURIComponent(query));
                 }
             }
         }
-
         function updateTabTitle(title, icon) {
             var tab = document.getElementById('tab-0');
             tab.querySelector('.edge-tab-title').textContent = title;
             tab.querySelector('.edge-tab-icon').textContent = icon;
         }
-
-        function refresh() {
-            var webview = document.getElementById('webview');
-            if (webview.classList.contains('active')) {
-                webview.src = webview.src;
-            }
-        }
-
-        function goBack() {
-            var webview = document.getElementById('webview');
-            if (webview.classList.contains('active')) {
-                try {
-                    webview.contentWindow.history.back();
-                } catch(e) {}
-            }
-        }
-
-        function goForward() {
-            var webview = document.getElementById('webview');
-            if (webview.classList.contains('active')) {
-                try {
-                    webview.contentWindow.history.forward();
-                } catch(e) {}
-            }
-        }
+        function refresh() { var webview = document.getElementById('webview'); if (webview.classList.contains('active')) webview.src = webview.src; }
+        function goBack() { var webview = document.getElementById('webview'); if (webview.classList.contains('active')) { try { webview.contentWindow.history.back(); } catch(e) {} } }
+        function goForward() { var webview = document.getElementById('webview'); if (webview.classList.contains('active')) { try { webview.contentWindow.history.forward(); } catch(e) {} } }
 
         // 应用商城
         function openAppStore() {
+            closeSysUpgrade();
             document.getElementById('appstoreWindow').classList.add('show');
             document.querySelector('.overlay').classList.add('show');
             document.querySelectorAll('.dock-item')[0].classList.add('active');
-
-            // 更新按钮状态
-            installedApps.forEach(function(appId) {
-                updateAppButton(appId);
-            });
+            installedApps.forEach(function(appId) { updateAppButton(appId); });
         }
-
         function closeAppStore() {
             document.getElementById('appstoreWindow').classList.remove('show');
             document.querySelector('.overlay').classList.remove('show');
             document.querySelectorAll('.dock-item')[0].classList.remove('active');
         }
-
         function installApp(appId) {
             if (!installedApps.includes(appId)) {
-                // 安装应用
                 installedApps.push(appId);
                 localStorage.setItem('pipidw_installed_apps', JSON.stringify(installedApps));
-
-                // 添加到Dock
                 addAppToDock(appId);
-
-                // 更新按钮
                 updateAppButton(appId);
-
-                // 显示提示
-                showNotification(appConfigs[appId].name + ' 已安装到Dock');
-            } else {
-                // 已安装，直接打开
-                openApp(appId);
-                closeAppStore();
-            }
+                showToast('✅ ' + appConfigs[appId].name + ' 已安装');
+            } else { openApp(appId); closeAppStore(); }
         }
 
-        // 应用分身功能
+        // 分身
         function openSplitView(appId) {
             var config = appConfigs[appId];
             if (!config) return;
-
-            // 关闭其他窗口
-            closeBrowser();
-            closeAppStore();
-            closeAllAppWindows();
-
-            // 设置窗口标题
+            closeBrowser(); closeAppStore(); closeSysUpgrade(); closeAllAppWindows();
             document.getElementById('splitTitle1').textContent = config.name + ' - 左';
             document.getElementById('splitTitle2').textContent = config.name + ' - 右';
-
-            // 加载应用到两个窗口
             document.getElementById('splitFrame1').src = config.url;
             document.getElementById('splitFrame2').src = config.url;
-
-            // 显示分身窗口
             document.getElementById('splitViewContainer').classList.add('show');
             document.querySelector('.overlay').classList.add('show');
-
-            showNotification(config.name + ' 分身模式已启动');
+            showToast('🪟 ' + config.name + ' 分身模式已启动');
         }
-
         function closeSplitView() {
             document.getElementById('splitViewContainer').classList.remove('show');
             document.querySelector('.overlay').classList.remove('show');
@@ -1650,32 +554,93 @@
             document.getElementById('splitFrame2').src = '';
         }
 
-        // 通知提示
-        function showNotification(message) {
-            var notif = document.createElement('div');
-            notif.style.cssText = 'position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); background: rgba(0,0,0,0.8); color: #fff; padding: 12px 24px; border-radius: 20px; font-size: 14px; z-index: 10001; opacity: 0; transition: all 0.3s;';
-            notif.textContent = message;
-            document.body.appendChild(notif);
+        // ========== 极简系统升级 ==========
+        var upgradeInProgress = false;
 
-            setTimeout(function() {
-                notif.style.opacity = '1';
-                notif.style.transform = 'translateX(-50%) translateY(0)';
-            }, 10);
+        function openSysUpgrade() {
+            closeBrowser(); closeAppStore(); closeAllAppWindows(); closeSplitView();
+            document.getElementById('sysupgradeWindow').classList.add('show');
+            document.querySelector('.overlay').classList.add('show');
+            var dockItem = document.querySelector('[data-app="sysupgrade"]');
+            if (dockItem) dockItem.classList.add('active');
+        }
 
-            setTimeout(function() {
-                notif.style.opacity = '0';
-                notif.style.transform = 'translateX(-50%) translateY(-20px)';
-                setTimeout(function() {
-                    document.body.removeChild(notif);
-                }, 300);
-            }, 2000);
+        function closeSysUpgrade() {
+            if (upgradeInProgress) return;
+            document.getElementById('sysupgradeWindow').classList.remove('show');
+            document.querySelector('.overlay').classList.remove('show');
+            var dockItem = document.querySelector('[data-app="sysupgrade"]');
+            if (dockItem) dockItem.classList.remove('active');
+            // 重置状态
+            document.getElementById('minimalUpgrade').style.display = 'flex';
+            document.getElementById('minimalSuccess').style.display = 'none';
+            document.getElementById('minimalProgress').classList.remove('show');
+            document.getElementById('minimalStatus').classList.remove('show');
+            document.getElementById('minimalProgressFill').style.width = '0%';
+            document.getElementById('minimalStatus').textContent = '';
+            var btn = document.getElementById('btnMinimalUpgrade');
+            btn.disabled = false;
+            btn.textContent = '立即升级';
+        }
+
+        function startMinimalUpgrade() {
+            if (upgradeInProgress) return;
+            upgradeInProgress = true;
+            var btn = document.getElementById('btnMinimalUpgrade');
+            btn.disabled = true;
+            btn.textContent = '升级中...';
+
+            document.getElementById('minimalProgress').classList.add('show');
+            document.getElementById('minimalStatus').classList.add('show');
+
+            var progress = 0;
+            var stages = [
+                { progress: 15, text: '连接服务器...' },
+                { progress: 40, text: '下载更新包...' },
+                { progress: 65, text: '验证完整性...' },
+                { progress: 85, text: '优化配置...' },
+                { progress: 100, text: '即将完成...' }
+            ];
+            var currentStage = 0;
+
+            var interval = setInterval(function() {
+                progress += Math.random() * 4 + 1;
+                if (progress > 100) progress = 100;
+                document.getElementById('minimalProgressFill').style.width = progress + '%';
+                if (currentStage < stages.length && progress >= stages[currentStage].progress) {
+                    document.getElementById('minimalStatus').textContent = stages[currentStage].text;
+                    currentStage++;
+                }
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(function() {
+                        // 显示成功状态
+                        document.getElementById('minimalUpgrade').style.display = 'none';
+                        document.getElementById('minimalSuccess').style.display = 'flex';
+                        showToast('🎉 升级成功');
+
+                        // 标记已更新
+                        localStorage.setItem(UPDATE_KEY, 'true');
+
+                        // 1秒后自动跳转
+                        setTimeout(function() {
+                            window.location.href = NEW_VERSION_URL;
+                        }, 1000);
+                    }, 600);
+                }
+            }, 80);
+        }
+
+        // 系统提示
+        function showToast(text) {
+            var toast = document.getElementById('systemToast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 2500);
         }
 
         function closeAllWindows() {
-            closeBrowser();
-            closeAppStore();
-            closeAllAppWindows();
-            closeSplitView();
+            closeBrowser(); closeAppStore(); closeSysUpgrade(); closeAllAppWindows(); closeSplitView();
         }
     </script>
 </body>
